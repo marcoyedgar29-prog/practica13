@@ -79,6 +79,28 @@
 
 		.footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
 
+		/* imagen ilustrativa en la tarjeta */
+		.illustration{
+			width:100%;
+			height:120px;
+			object-fit:cover;
+			border-radius:10px;
+			margin-bottom:12px;
+			display:block;
+			border:1px solid rgba(255,255,255,0.04);
+		}
+
+		/* imagen grande en el modal */
+		.modal-img{
+			width:120px;
+			height:120px;
+			border-radius:12px;
+			object-fit:cover;
+			flex-shrink:0;
+			box-shadow:0 10px 30px rgba(2,6,23,0.6);
+			border:1px solid rgba(255,255,255,0.04);
+		}
+
 		@media (max-width:520px){
 			.header-right{display:none}
 			.search input{width:110px}
@@ -121,7 +143,7 @@
 	<div class="modal-back" id="modalBack" aria-hidden="true">
 		<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 			<div style="display:flex;align-items:flex-start;gap:12px">
-				<div class="emoji" id="modalEmoji">♈️</div>
+				<img id="modalImg" class="modal-img" src="" alt="Ilustración del signo" />
 				<div style="flex:1">
 					<div style="display:flex;align-items:center;gap:8px">
 						<h2 id="modalTitle">Aries</h2>
@@ -154,12 +176,40 @@
 
 		const grid = document.getElementById('grid');
 
+		// genera un SVG simple con emoji y título y lo devuelve como data-URI
+		function svgData(emoji, title, color){
+			const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400">
+				<defs>
+					<linearGradient id="g" x1="0" x2="1">
+						<stop offset="0" stop-color="${color}" />
+						<stop offset="1" stop-color="#071027" />
+					</linearGradient>
+				</defs>
+				<rect width="100%" height="100%" rx="12" fill="url(#g)"/>
+				<text x="50%" y="48%" font-size="140" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+				<text x="50%" y="86%" font-size="28" fill="rgba(255,255,255,0.92)" text-anchor="middle">${title}</text>
+			</svg>`;
+			return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+		}
+
+		const elementColors = {
+			'Fuego':'#ff7043',
+			'Tierra':'#8d6e63',
+			'Aire':'#64b5f6',
+			'Agua':'#4dd0e1'
+		};
+
 		function crearTarjeta(s){
 			const div = document.createElement('div');
 			div.className = 'card';
 			div.setAttribute('data-name', s.name.toLowerCase());
 			div.setAttribute('data-element', s.element);
+
+			const color = elementColors[s.element] || '#9e9e9e';
+			const imgSrc = svgData(s.emoji, s.name, color);
+
 			div.innerHTML = `
+				<img class="illustration" src="${imgSrc}" alt="${s.name}" />
 				<div class="head">
 					<div class="emoji">${s.emoji}</div>
 					<div>
@@ -204,7 +254,6 @@
 
 		// Modal
 		const modalBack = document.getElementById('modalBack');
-		const modalEmoji = document.getElementById('modalEmoji');
 		const modalTitle = document.getElementById('modalTitle');
 		const modalDates = document.getElementById('modalDates');
 		const modalDesc = document.getElementById('modalDesc');
@@ -212,7 +261,12 @@
 		const modalClose = document.getElementById('modalClose');
 
 		function openModal(s){
-			modalEmoji.textContent = s.emoji;
+			// imagen grande en el modal
+			const color = elementColors[s.element] || '#9e9e9e';
+			const imgSrc = svgData(s.emoji, s.name, color);
+			const modalImg = document.getElementById('modalImg');
+			if(modalImg) modalImg.src = imgSrc;
+
 			modalTitle.textContent = s.name;
 			modalDates.textContent = s.dates;
 			modalDesc.textContent = s.desc;
