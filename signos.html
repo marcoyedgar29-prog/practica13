@@ -101,6 +101,15 @@
 			border:1px solid rgba(255,255,255,0.04);
 		}
 
+		/* estilos para enlaces de fecha/desc */
+		.card a.link{
+			color:var(--accent);
+			text-decoration:none;
+			border-bottom:1px dashed rgba(255,184,107,0.18);
+			cursor:pointer;
+		}
+		.card a.link:hover{opacity:0.95}
+
 		@media (max-width:520px){
 			.header-right{display:none}
 			.search input{width:110px}
@@ -214,10 +223,10 @@
 					<div class="emoji">${s.emoji}</div>
 					<div>
 						<div class="sign-name">${s.name}</div>
-						<div class="dates">${s.dates}</div>
+						<div class="dates"><a href="#" class="link date-link" data-id="${s.id}" aria-label="Ver fechas de ${s.name}">${s.dates}</a></div>
 					</div>
 				</div>
-				<div class="desc">${s.desc}</div>
+				<div class="desc"><a href="#" class="link desc-link" data-id="${s.id}" aria-label="Ver descripción de ${s.name}">${s.desc}</a></div>
 				<div class="badge">${s.element}</div>
 			`;
 			div.addEventListener('click', ()=>openModal(s));
@@ -289,6 +298,16 @@
 		modalClose.addEventListener('click', closeModal);
 		modalBack.addEventListener('click', (e)=>{ if(e.target === modalBack) closeModal(); });
 		document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal(); });
+
+		// delegación para enlaces de fecha/descripcion dentro de la cuadrícula
+		grid.addEventListener('click', (e)=>{
+			const a = e.target.closest('.date-link, .desc-link');
+			if(!a) return;
+			e.preventDefault();
+			const id = a.dataset.id;
+			const signo = signos.find(x => x.id === id);
+			if(signo) openModal(signo);
+		});
 	</script>
 </body>
 </html>
